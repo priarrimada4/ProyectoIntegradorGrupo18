@@ -2,6 +2,7 @@ import { Router, type Router as ExpressRouter } from "express";
 import { PlanningService } from "../services/PlanningService.ts";
 import { PlanningBuilder } from "../domain/planning/PlanningBuilder.ts";
 import { createPlanningSchema } from "../schemas/planning.schema.ts";
+import { validateRequest } from "../middlewares/validateRequest.ts";
 
 export function createPlanningRouter(
   service: PlanningService = new PlanningService(),
@@ -46,115 +47,105 @@ export function createPlanningRouter(
   });
 
   // POST plannings
-  router.post("/", async (req, res, next) => {
-    try {
-      const result = createPlanningSchema.safeParse(req.body);
+  router.post(
+    "/",
+    validateRequest(createPlanningSchema),
+    async (req, res, next) => {
+      try {
+        const {
+          title,
+          description,
+          category,
+          location,
+          targetDate,
+          estimatedBudget,
+        } = req.body;
 
-      if (!result.success) {
-        res.status(400).json({
-          errors: result.error.issues,
-        });
-        return;
+        const builder = new PlanningBuilder()
+          .setTitle(title)
+          .setDescription(description)
+          .setCategory(category)
+          .setLocation(location)
+          .setTargetDate(new Date(targetDate));
+
+        //si no se envía un presupuesto, no llamamos al setter. Si se envía, lo establecemos normalmente
+        if (estimatedBudget !== undefined) {
+          builder.setEstimatedBudget(estimatedBudget);
+        }
+
+        const planning = builder.build();
+
+        const created = await service.create(planning);
+
+        res.status(201).json(created);
+      } catch (error) {
+        if (error instanceof Error) {
+          res.status(400).json({ error: error.message });
+          return;
+        }
+
+        next(error);
       }
-
-      const {
-        title,
-        description,
-        category,
-        location,
-        targetDate,
-        estimatedBudget,
-      } = result.data;
-
-      const builder = new PlanningBuilder()
-        .setTitle(title)
-        .setDescription(description)
-        .setCategory(category)
-        .setLocation(location)
-        .setTargetDate(new Date(targetDate));
-
-      //si no se envía un presupuesto, no llamamos al setter. Si se envía, lo establecemos normalmente
-      if (estimatedBudget !== undefined) {
-        builder.setEstimatedBudget(estimatedBudget);
-      }
-
-      const planning = builder.build();
-
-      const created = await service.create(planning);
-
-      res.status(201).json(created);
-    } catch (error) {
-      if (error instanceof Error) {
-        res.status(400).json({ error: error.message });
-        return;
-      }
-
-      next(error);
-    }
-  });
+    },
+  );
 
   // PUT plannings/:id
-  router.put("/:id", async (req, res, next) => {
-    try {
-      const id = Number(req.params.id);
+  router.put(
+    "/:id",
+    validateRequest(createPlanningSchema),
+    async (req, res, next) => {
+      try {
+        const id = Number(req.params.id);
 
-      if (!Number.isInteger(id) || id <= 0) {
-        res.status(400).json({
-          error: "El ID debe ser un número entero positivo",
-        });
-        return;
+        if (!Number.isInteger(id) || id <= 0) {
+          res.status(400).json({
+            error: "El ID debe ser un número entero positivo",
+          });
+          return;
+        }
+
+        const {
+          title,
+          description,
+          category,
+          location,
+          targetDate,
+          estimatedBudget,
+        } = req.body;
+
+        const builder = new PlanningBuilder()
+          .setTitle(title)
+          .setDescription(description)
+          .setCategory(category)
+          .setLocation(location)
+          .setTargetDate(new Date(targetDate));
+
+        if (estimatedBudget !== undefined) {
+          builder.setEstimatedBudget(estimatedBudget);
+        }
+
+        const planning = builder.build();
+
+        const updated = await service.update(id, planning);
+
+        if (!updated) {
+          res.status(404).json({
+            error: "No se encontró la planificación",
+          });
+          return;
+        }
+
+        res.status(200).json(updated);
+      } catch (error) {
+        if (error instanceof Error) {
+          res.status(400).json({ error: error.message });
+          return;
+        }
+
+        next(error);
       }
-
-      const result = createPlanningSchema.safeParse(req.body);
-
-      if (!result.success) {
-        res.status(400).json({
-          errors: result.error.issues,
-        });
-        return;
-      }
-
-      const {
-        title,
-        description,
-        category,
-        location,
-        targetDate,
-        estimatedBudget,
-      } = result.data;
-
-      const builder = new PlanningBuilder()
-        .setTitle(title)
-        .setDescription(description)
-        .setCategory(category)
-        .setLocation(location)
-        .setTargetDate(new Date(targetDate));
-
-      if (estimatedBudget !== undefined) {
-        builder.setEstimatedBudget(estimatedBudget);
-      }
-
-      const planning = builder.build();
-
-      const updated = await service.update(id, planning);
-
-      if (!updated) {
-        res.status(404).json({
-          error: "No se encontró la planificación",
-        });
-        return;
-      }
-
-      res.status(200).json(updated);
-    } catch (error) {
-      if (error instanceof Error) {
-        res.status(400).json({ error: error.message });
-        return;
-      }
-
-      next(error);
-    }
-  });
+    },
+  );
   // DELETE plannings/:id
   router.delete("/:id", async (req, res, next) => {
     try {
