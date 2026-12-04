@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const PlanningSchema = z.object({
+export const createPlanningSchema = z.object({
   title: z.string().trim().min(1).max(150),
   description: z.string().trim().min(1),
   category: z.enum(["home", "travel", "study", "personal", "family", "other"]),

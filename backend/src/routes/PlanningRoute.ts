@@ -1,6 +1,7 @@
 import { Router, type Router as ExpressRouter } from "express";
 import { PlanningService } from "../services/PlanningService.ts";
 import { PlanningBuilder } from "../domain/planning/PlanningBuilder.ts";
+import { createPlanningSchema } from "../schemas/planning.schema.ts";
 
 export function createPlanningRouter(
   service: PlanningService = new PlanningService(),
@@ -47,6 +48,15 @@ export function createPlanningRouter(
   // POST plannings
   router.post("/", async (req, res, next) => {
     try {
+      const result = createPlanningSchema.safeParse(req.body);
+
+      if (!result.success) {
+        res.status(400).json({
+          errors: result.error.issues,
+        });
+        return;
+      }
+
       const {
         title,
         description,
@@ -54,16 +64,21 @@ export function createPlanningRouter(
         location,
         targetDate,
         estimatedBudget,
-      } = req.body;
+      } = result.data;
 
-      const planning = new PlanningBuilder()
+      const builder = new PlanningBuilder()
         .setTitle(title)
         .setDescription(description)
         .setCategory(category)
         .setLocation(location)
-        .setTargetDate(new Date(targetDate))
-        .setEstimatedBudget(estimatedBudget)
-        .build();
+        .setTargetDate(new Date(targetDate));
+
+      //si no se envía un presupuesto, no llamamos al setter. Si se envía, lo establecemos normalmente
+      if (estimatedBudget !== undefined) {
+        builder.setEstimatedBudget(estimatedBudget);
+      }
+
+      const planning = builder.build();
 
       const created = await service.create(planning);
 
@@ -90,6 +105,15 @@ export function createPlanningRouter(
         return;
       }
 
+      const result = createPlanningSchema.safeParse(req.body);
+
+      if (!result.success) {
+        res.status(400).json({
+          errors: result.error.issues,
+        });
+        return;
+      }
+
       const {
         title,
         description,
@@ -97,16 +121,20 @@ export function createPlanningRouter(
         location,
         targetDate,
         estimatedBudget,
-      } = req.body;
+      } = result.data;
 
-      const planning = new PlanningBuilder()
+      const builder = new PlanningBuilder()
         .setTitle(title)
         .setDescription(description)
         .setCategory(category)
         .setLocation(location)
-        .setTargetDate(new Date(targetDate))
-        .setEstimatedBudget(estimatedBudget)
-        .build();
+        .setTargetDate(new Date(targetDate));
+
+      if (estimatedBudget !== undefined) {
+        builder.setEstimatedBudget(estimatedBudget);
+      }
+
+      const planning = builder.build();
 
       const updated = await service.update(id, planning);
 
