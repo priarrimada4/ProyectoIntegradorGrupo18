@@ -1,10 +1,12 @@
 # Proyecto Integrador – Grupo 18
 
 # Tyta
+
 ### Tranqui, yo te aviso.
 
 **Materia:** Metodología de Sistemas II  
 **Integrantes:**
+
 - Priscila Arrimada
 - Tomás Astudillo
 - Valentina Guerrieri
@@ -82,116 +84,220 @@ La gestión independiente de tareas, recordatorios y vencimientos se contempla p
 
 ProyectoIntegradorGrupo18/
 ├── backend/
-│   ├── src/
-│   │   ├── domain/
-│   │   ├── infrastructure/
-│   │   ├── migrations/
-│   │   ├── repositories/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   ├── app.ts
-│   │   └── server.ts
-│   └── package.json
+│ ├── src/
+│ │ ├── domain/
+│ │ ├── infrastructure/
+│ │ ├── migrations/
+│ │ ├── repositories/
+│ │ ├── routes/
+│ │ ├── services/
+│ │ ├── app.ts
+│ │ └── server.ts
+│ └── package.json
 │
 ├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── PlanningForm.tsx
-│   │   │   ├── PlanningForm.test.tsx
-│   │   │   ├── PlanningList.tsx
-│   │   │   └── PlanningCalendar.tsx
-│   │   ├── services/
-│   │   │   ├── planningApi.ts
-│   │   │   └── planningApi.test.ts
-│   │   ├── types/
-│   │   │   └── planning.ts
-│   │   ├── utils/
-│   │   │   ├── validatePlanning.ts
-│   │   │   └── validatePlanning.test.ts
-│   │   ├── App.tsx
-│   │   ├── App.css
-│   │   └── index.css
-│   ├── vite.config.ts
-│   └── package.json
+│ ├── src/
+│ │ ├── components/
+│ │ │ ├── PlanningForm.tsx
+│ │ │ ├── PlanningForm.test.tsx
+│ │ │ ├── PlanningList.tsx
+│ │ │ └── PlanningCalendar.tsx
+│ │ ├── services/
+│ │ │ ├── planningApi.ts
+│ │ │ └── planningApi.test.ts
+│ │ ├── types/
+│ │ │ └── planning.ts
+│ │ ├── utils/
+│ │ │ ├── validatePlanning.ts
+│ │ │ └── validatePlanning.test.ts
+│ │ ├── App.tsx
+│ │ ├── App.css
+│ │ └── index.css
+│ ├── vite.config.ts
+│ └── package.json
 │
 ├── docs/
-│   └── decisiones-diseño.md
+│ └── decisiones-diseño.md
 ├── compose.yaml
 └── README.md
 
 ## Instalación y ejecución
 
+Esta guía explica cómo preparar el entorno de desarrollo desde cero para instalar y ejecutar Tyta.
+
 ### Requisitos previos
 
-- Node.js.
-- pnpm.
-- Docker Desktop.
+**1. Requisitos previos**
 
-### Base de datos
+Antes de comenzar, es necesario instalar las siguientes herramientas:
 
-Crear un archivo `.env` en la raíz del proyecto con las variables de entorno necesarias para la conexión a PostgreSQL.
+_Git_
 
-Este archivo se encuentra excluido del repositorio mediante `.gitignore` para proteger las credenciales.
+Permite descargar el repositorio del proyecto.
 
-Con Docker Desktop iniciado, ejecutar desde la raíz del proyecto:
+Descargar desde: https://git-scm.com/downloads
 
-```bash
+Ejecutar el instalador correspondiente al sistema operativo.
+
+_Node.js_
+
+Es el entorno necesario para ejecutar el backend y frontend.
+
+Descargar la versión utilizada en el proyecto: Node.js 22.23.3.
+
+Sitio oficial: https://nodejs.org/en/download
+
+Durante la instalación se incluye npm, que utilizaremos para instalar pnpm.
+
+_pnpm_
+
+Es el administrador de paquetes utilizado por el proyecto.
+
+_Docker_
+
+Permite ejecutar PostgreSQL mediante contenedores, sin necesidad de instalar PostgreSQL directamente.
+
+Windows / macOS: https://www.docker.com/products/docker-desktop/
+
+En Linux, instalar Docker Engine y Docker Compose siguiendo la documentación oficial: https://docs.docker.com/engine/install/
+
+**2. Instalación de pnpm**
+
+Una vez instalado Node.js, abrir una terminal y ejecutar:
+
+Windows (PowerShell):
+
+npm install -g pnpm@11.5.1
+
+Linux / macOS (Terminal):
+
+npm install -g pnpm@11.5.1
+
+Para comprobar que las instalaciones se realizaron correctamente:
+
+node -v
+npm -v
+pnpm -v
+
+La versión de pnpm debería ser 11.5.1 y la de Node.js 22.23.3.
+
+**3. Descargar el proyecto**
+
+Abrir una terminal en la ubicación donde se desea guardar el proyecto y ejecutar:
+
+git clone https://github.com/priarrimada4/ProyectoIntegradorGrupo18.git
+
+Ingresar a la carpeta del proyecto:
+
+cd ProyectoIntegradorGrupo18
+
+**4. Configuración de variables de entorno**
+
+Crear un archivo llamado .env en la raíz del proyecto, al mismo nivel que las carpetas backend y frontend.
+
+Este archivo contiene los datos necesarios para establecer la conexión con PostgreSQL.
+
+Ejemplo de configuración:
+
+## Variables POSTGRES
+
+# Configuración de Docker / PostgreSQL
+
+POSTGRES_DB=tyta
+POSTGRES_USER=tyta_user
+POSTGRES_PASSWORD=CAMBIAR_POR_UNA_CONTRASENA_SEGURA
+
+# Configuración de conexión del backend
+
+PGHOST=127.0.0.1
+PGPORT=5433
+PGDATABASE=tyta
+PGUSER=tyta_user
+PGPASSWORD=CAMBIAR_POR_UNA_CONTRASENA_SEGURA
+
+Las variables POSTGRES se utilizan para configurar el contenedor de PostgreSQL mediante Docker Compose. Las variables PG son utilizadas por el backend para establecer la conexión con la base de datos y ejecutar las pruebas de integración.La configuracion del backend también es necesaria para los tests que comprueban la conexión e interactúan con PostgreSQL.
+
+Importante:
+
+Reemplazar CAMBIAR_POR_UNA_CONTRASENA_SEGURA por una contraseña propia.
+
+La contraseña utilizada en POSTGRES_PASSWORD y PGPASSWORD debe ser la misma.
+
+Los valores de usuario, contraseña, base de datos y puerto deben coincidir con la configuración de docker-compose.yml.
+
+El archivo .env está excluido del repositorio mediante .gitignore, por lo que cada integrante debe crearlo localmente.
+
+No compartir ni subir credenciales reales a GitHub.
+
+**5. Base de datos**
+
+Iniciar Docker Desktop y esperar a que esté funcionando.
+
+Desde la raíz del proyecto, ejecutar:
+
 docker compose up -d
-```
 
-Para comprobar el estado del contenedor:
+Este comando crea e inicia el contenedor de PostgreSQL.
 
-```bash
+Docker Compose reconoce automáticamente compose.yaml.
+
+Para comprobar su estado:
+
 docker compose ps
-```
 
-### Backend
+**6. Backend**
 
-Desde la carpeta `backend`, instalar las dependencias:
+Abrir una terminal, ingresar a la carpeta backend e instalar las dependencias:
 
-```bash
-pnpm install
-```
+cd backend
+pnpm install --frozen-lockfile
 
 Ejecutar las migraciones para crear las tablas de la base de datos:
 
-```bash
 pnpm exec node-pg-migrate up --migrations-dir src/migrations --envPath ../.env
-```
 
 Iniciar el servidor:
 
-```bash
 pnpm dev
-```
 
 En caso de incompatibilidad con la sintaxis de TypeScript en el modo strip-types, ejecutar:
 
-```bash
 node --experimental-transform-types src/server.ts
-```
 
-El backend estará disponible en `http://localhost:3000`.
+El backend estará disponible en:
 
-### Frontend
+http://localhost:3000
 
-Desde una segunda terminal, ingresar a la carpeta `frontend` e instalar las dependencias:
+**7. Frontend**
 
-```bash
-pnpm install
-```
+Abrir una segunda terminal e ingresar a la carpeta frontend:`
+
+cd frontend
+pnpm install --frozen-lockfile
 
 Iniciar la aplicación:
 
-```bash
 pnpm dev
-```
 
-El frontend estará disponible normalmente en `http://localhost:5173`.
+El frontend estará disponible normalmente en:
 
-Para utilizar todas las funcionalidades de la aplicación es necesario mantener PostgreSQL, el backend y el frontend en funcionamiento.
+http://localhost:5173
+
+**8. Ejecución del proyecto**
+
+Para utilizar todas las funcionalidades de Tyta es necesario mantener en funcionamiento:
+
+Docker y el contenedor de PostgreSQL.
+
+El servidor backend.
+
+La aplicación frontend.
 
 La comunicación entre frontend y backend se realiza mediante un proxy configurado en Vite para el entorno de desarrollo local.
+
+Una vez iniciados los servicios, ingresar desde el navegador a:
+
+http://localhost:5173
 
 ## Pruebas automatizadas y calidad del código
 
@@ -213,12 +319,12 @@ pnpm test
 
 Se implementaron 18 pruebas automatizadas, distribuidas de la siguiente manera:
 
-| Archivo | Cantidad de pruebas |
-|---|---:|
-| validatePlanning.test.ts | 10 |
-| PlanningForm.test.tsx | 3 |
-| planningApi.test.ts | 5 |
-| Total | 18 |
+| Archivo                  | Cantidad de pruebas |
+| ------------------------ | ------------------: |
+| validatePlanning.test.ts |                  10 |
+| PlanningForm.test.tsx    |                   3 |
+| planningApi.test.ts      |                   5 |
+| Total                    |                  18 |
 
 Las pruebas contemplan casos normales, casos límite y situaciones de error.
 
