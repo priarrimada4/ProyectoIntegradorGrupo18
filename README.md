@@ -143,7 +143,8 @@ _Node.js_
 
 Es el entorno necesario para ejecutar el backend y frontend.
 
-Descargar la versión utilizada en el proyecto: Node.js 22.23.3.
+Se recomienda utilizar Node.js 22.23.3, versión utilizada durante el desarrollo del proyecto.
+ No obstante, no es obligatoria, ya que actualmente no se han detectado incompatibilidades con versiones más recientes de Node.js.
 
 Sitio oficial: https://nodejs.org/en/download
 
@@ -165,11 +166,36 @@ En Linux, instalar Docker Engine y Docker Compose siguiendo la documentación of
 
 Una vez instalado Node.js, abrir una terminal y ejecutar:
 
-Windows (PowerShell):
+**Nota para usuarios de Windows:**
 
-npm install -g pnpm@11.5.1
+En algunas instalaciones de Windows, PowerShell tiene una política de ejecución predeterminada que impide ejecutar scripts `.ps1`.
+ Por este motivo, al intentar utilizar los comandos `npm` o `pnpm` desde PowerShell o la terminal integrada de Visual Studio Code, 
+ puede aparecer un error indicando que la ejecución de scripts está deshabilitada.
 
-Linux / macOS (Terminal):
+Para solucionarlo, existen dos alternativas:
+
+**Alternativa 1: Sin modificar la configuración de Windows**
+
+Utilizar los ejecutables `.cmd`:
+
+```powershell
+npm.cmd install -g pnpm@11.5.1
+pnpm.cmd -v
+```
+
+**Alternativa 2: Modificar la política de ejecución para el usuario actual**
+
+Abrir PowerShell y ejecutar:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+```
+
+Confirmar el cambio cuando se solicite y reiniciar la terminal.
+
+Luego, se podrán utilizar normalmente los comandos `npm` y `pnpm`.
+
+**Linux / macOS (Terminal):**
 
 npm install -g pnpm@11.5.1
 
@@ -179,7 +205,7 @@ node -v
 npm -v
 pnpm -v
 
-La versión de pnpm debería ser 11.5.1 y la de Node.js 22.23.3.
+La versión de pnpm debería ser 11.5.1 y la de Node.js 22.23.3(en caso de haber instalado la version que utilizamos originalmente en la app).
 
 **3. Descargar el proyecto**
 
@@ -217,7 +243,7 @@ PGPASSWORD=CAMBIAR_POR_UNA_CONTRASENA_SEGURA
 
 Las variables POSTGRES se utilizan para configurar el contenedor de PostgreSQL mediante Docker Compose. Las variables PG son utilizadas por el backend para establecer la conexión con la base de datos y ejecutar las pruebas de integración.La configuracion del backend también es necesaria para los tests que comprueban la conexión e interactúan con PostgreSQL.
 
-Importante:
+**Importante:**
 
 Reemplazar CAMBIAR_POR_UNA_CONTRASENA_SEGURA por una contraseña propia.
 
@@ -237,7 +263,14 @@ Desde la raíz del proyecto, ejecutar:
 
 docker compose up -d
 
-Este comando crea e inicia el contenedor de PostgreSQL.
+Este comando crea e inicia el contenedor de PostgreSQL. inicia el contenedor en segundo plano. 
+Eso no garantiza que PostgreSQL ya esté listo para recibir conexiones cuando se ejecuten las migraciones.
+
+para asegurarnos utilizaria la comprobación:
+
+docker compose exec postgres pg_isready -U tyta_user -d tyta
+
+Si responde que acepta conexiones, podemos continuar con las migraciones.
 
 Docker Compose reconoce automáticamente compose.yaml.
 
