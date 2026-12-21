@@ -12,8 +12,8 @@ app.get("/", (_req, res) => {
     mensaje: "¡Bienvenido a Tyta!",
     descripcion: "Tranqui, yo te aviso.",
   });
-  // Middleware global de errores
-  app.use(errorHandler);
+ 
 });
-
+// Middleware global de errores
+  app.use(errorHandler);
 export default app;
