@@ -556,6 +556,33 @@ Se obtuvieron 18 pruebas automatizadas aprobadas. Las pruebas del servicio de la
 
 **Estado:** implementado y verificado.
 
+### 5.13. Incorporar middlewares para validación y manejo de errores
+
+**Decisión:**
+incorporar middlewares para centralizar la validación de las solicitudes HTTP y el manejo de errores del backend.
+
+**Justificación:**
+
+Se busca evitar la repetición de validaciones y respuestas de error en las rutas, manteniendo una estructura más organizada y facilitando el mantenimiento del código.
+
+**Implementación:**
+
+_Se incorporaron dos middlewares:_
+
+validateRequest.ts: utiliza Zod para validar los datos recibidos en el cuerpo de las solicitudes. Si los datos no cumplen con el esquema definido, devuelve una respuesta HTTP 400 con el mensaje de error y los detalles de validación. Si son válidos, permite continuar con la solicitud.
+
+errorHandler.ts: centraliza el manejo de errores no controlados de Express y devuelve una respuesta HTTP 500 cuando ocurre un error interno del servidor.
+
+El middleware de validación se utiliza en las rutas que necesitan validar datos de entrada. El middleware global de errores se registra al final de la configuración de Express, después de las rutas.
+
+**Verificación:**
+
+Se ejecutaron las pruebas automatizadas mediante Vitest para comprobar que las funcionalidades existentes continúen funcionando correctamente.
+Se obtuvieron 47 pruebas aprobadas.
+
+**Estado:**
+implementado y verificado mediante pruebas automatizadas.
+
 ## 8. Evidencia y limitaciones
 
 El análisis de la aplicación se basa en los archivos `backend/src/server.ts` y `backend/src/app.ts`, donde se separan la configuración de Express y el inicio del servidor.
